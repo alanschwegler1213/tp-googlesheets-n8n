@@ -1,0 +1,244 @@
+{
+  "name": "TP Google Sheets y n8n",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "43db0fc0-f0d5-431c-88bc-724042cea5b4",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1qDwRYxJs-vcEZXp_fI556kzI7cEbkw_WvkBYTil9zOk/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Hoja 1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        -112
+      ],
+      "id": "55657bf1-7de9-45ef-8352-6e0d5da13aef",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "j5qIEM3fnZTWssWh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1qDwRYxJs-vcEZXp_fI556kzI7cEbkw_WvkBYTil9zOk/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Hoja 1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{$json.id}}",
+            "Nombre": "={{$json.Nombre}}",
+            "Apellido": "={{$json.Apellido}}",
+            "Email": "={{$json.Email}}",
+            "Fecha-Registro": "={{$json[\"Fecha-Registro\"]}}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Apellido",
+              "displayName": "Apellido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fecha-Registro",
+              "displayName": "Fecha-Registro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        432,
+        128
+      ],
+      "id": "ec5c9f28-1ffa-4a0f-9a98-f443f1af5aba",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "j5qIEM3fnZTWssWh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1fdabe4d-7539-4632-a8d6-f509bea4b1c3",
+              "name": "id",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "cc7951f9-81c7-47e3-9a8d-0cfe8b704d17",
+              "name": "Nombre",
+              "value": "Carlos",
+              "type": "string"
+            },
+            {
+              "id": "190dc41c-7845-47d8-88f1-61915f2a78eb",
+              "name": "Apellido",
+              "value": "Lopez",
+              "type": "string"
+            },
+            {
+              "id": "e6e62f63-21c0-42a5-8379-956b53ae24ec",
+              "name": "Email",
+              "value": "carloslopez@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "0a120480-a708-436a-92c3-e14a2d6e7b89",
+              "name": "Fecha-Registro",
+              "value": "10/06/26",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        128
+      ],
+      "id": "095635e8-60f2-45f8-9670-4dbb321a7040",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2db6959b-d31a-4d37-b220-cc706454a9a1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f8a8f351b4b3be6904e2c8179edbf735e2e3acbd5fbc061d8283988998039635"
+  },
+  "nodeGroups": [],
+  "id": "q0JuyFMp0aZXT13N",
+  "tags": []
+}
