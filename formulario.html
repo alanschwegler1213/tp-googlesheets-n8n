@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro | Integracion n8n</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success-bg: #ecfdf5;
+      --success-text: #047857;
+      --error-bg: #fef2f2;
+      --error-text: #b91c1c;
+      --border: #d8e0ee;
+      --shadow: 0 20px 50px rgba(23, 32, 51, 0.12);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.10), transparent 34%),
+        linear-gradient(315deg, rgba(16, 185, 129, 0.10), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    .page {
+      width: min(100%, 520px);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid rgba(216, 224, 238, 0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 34px;
+    }
+
+    .header {
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    form {
+      display: grid;
+      gap: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      color: var(--text);
+      background: #ffffff;
+      font: inherit;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    input::placeholder {
+      color: #9aa7b8;
+    }
+
+    .actions {
+      display: grid;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    button {
+      min-height: 48px;
+      border: 0;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      color: #ffffff;
+      background: var(--primary);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 160ms ease, transform 160ms ease, opacity 160ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+
+    .message {
+      display: none;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .message.success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid rgba(4, 120, 87, 0.18);
+    }
+
+    .message.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid rgba(185, 28, 28, 0.18);
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 16px;
+      }
+
+      .panel {
+        padding: 24px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="panel" aria-labelledby="form-title">
+      <header class="header">
+        <p class="eyebrow">TP Integracion n8n</p>
+        <h1 id="form-title">Carga de registro</h1>
+        <p class="subtitle">Los datos se enviaran al webhook local para guardarlos en Google Sheets y PostgreSQL.</p>
+      </header>
+
+      <form id="registroForm">
+        <div class="field">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" name="nombre" type="text" placeholder="Ej: Ana" autocomplete="given-name" required>
+        </div>
+
+        <div class="field">
+          <label for="apellido">Apellido</label>
+          <input id="apellido" name="apellido" type="text" placeholder="Ej: Perez" autocomplete="family-name" required>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="ana.perez@email.com" autocomplete="email" required>
+        </div>
+
+        <div class="field">
+          <label for="fecha_registro">Fecha de registro</label>
+          <input id="fecha_registro" name="fecha_registro" type="date" required>
+        </div>
+
+        <div class="actions">
+          <button id="submitButton" type="submit">Enviar registro</button>
+          <div id="message" class="message" role="status" aria-live="polite"></div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const WEBHOOK_URL = 'http://localhost:5678/webhook/cargar-registro';
+
+    const form = document.getElementById('registroForm');
+    const submitButton = document.getElementById('submitButton');
+    const message = document.getElementById('message');
+
+    function showMessage(type, text) {
+      message.textContent = text;
+      message.className = `message ${type} show`;
+    }
+
+    function clearMessage() {
+      message.textContent = '';
+      message.className = 'message';
+    }
+
+    function setLoading(isLoading) {
+      submitButton.disabled = isLoading;
+      submitButton.textContent = isLoading ? 'Enviando...' : 'Enviar registro';
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearMessage();
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const formData = new FormData(form);
+      const payload = {
+        nombre: formData.get('nombre').trim(),
+        apellido: formData.get('apellido').trim(),
+        email: formData.get('email').trim(),
+        fecha_registro: formData.get('fecha_registro')
+      };
+
+      setLoading(true);
+
+      try {
+        const response = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`Respuesta HTTP ${response.status}`);
+        }
+
+        showMessage('success', 'Registro enviado correctamente.');
+        form.reset();
+      } catch (error) {
+        showMessage('error', 'No se pudo enviar el registro. Verifica que n8n este activo y que el webhook este escuchando.');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>

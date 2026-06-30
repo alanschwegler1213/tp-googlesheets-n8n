@@ -1,0 +1,14 @@
+CREATE DATABASE tp_n8n;
+
+\connect tp_n8n;
+
+CREATE TABLE IF NOT EXISTS registros (
+  id SERIAL PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  apellido VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL,
+  fecha_registro DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+SELECT * FROM registros;

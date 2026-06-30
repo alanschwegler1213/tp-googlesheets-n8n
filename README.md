@@ -1,125 +1,200 @@
-# Trabajo Práctico - Google Sheets y n8n
+# Trabajo Practico - Integracion Google Sheets, PostgreSQL y n8n
 
-## Descripción
+## Descripcion
 
-Este trabajo práctico tiene como objetivo implementar una integración entre Google Sheets y n8n utilizando APIs de Google Cloud.  
-Se configuró un proyecto en Google Cloud Console, se habilitaron las APIs de Google Sheets y Google Drive, se generaron credenciales de servicio y se conectó una hoja de cálculo con un workflow de n8n.
+Este repositorio contiene una integracion local con n8n para cargar registros desde un formulario web y enviarlos a un workflow que guarda la informacion en Google Sheets y PostgreSQL.
 
-El flujo permite:
+La entrega incluye:
 
-- Leer registros existentes desde Google Sheets.
-- Insertar nuevos registros desde n8n.
-- Verificar la conexión entre Google Cloud, Google Sheets y n8n.
+- Un formulario web moderno y responsive en HTML, CSS y JavaScript puro.
+- Un workflow de n8n con Webhook `POST`.
+- Integracion con Google Sheets.
+- Integracion con PostgreSQL.
+- Documentacion de configuracion, ejecucion y pruebas.
 
-## Tecnologías utilizadas
+## Tecnologias utilizadas
 
-- Google Cloud Console
-- Google Sheets API
-- Google Drive API
-- Google Sheets
+- HTML
+- CSS
+- JavaScript puro
 - n8n
+- Google Sheets API
+- Google Drive API
+- PostgreSQL
 - GitHub
-- Google Docs
 
-## Pasos realizados
+## Archivos principales
 
-### 1. Creación del proyecto en Google Cloud
+| Archivo | Descripcion |
+|---|---|
+| `formulario.html` | Formulario web que envia los datos al Webhook de n8n usando `fetch()` y JSON. |
+| `workflow-google-sheets-n8n.json` | Workflow original del TP de Google Sheets. |
+| `workflow-integracion-webhook-n8n.json` | Workflow actualizado con Webhook, Google Sheets y PostgreSQL. |
+| `database/schema.sql` | Script SQL para crear la base `tp_n8n` y la tabla `registros`. |
+| `CapturasDelProceso/` | Capturas del proceso realizado. |
 
-Se creó un proyecto en Google Cloud Console llamado:
+## Formulario web
 
-`tp-n8n-sheets`
+El archivo `formulario.html` puede abrirse directamente desde el navegador o servirse con Live Server.
 
-Desde este proyecto se gestionaron las APIs y las credenciales necesarias para conectar Google Sheets con n8n.
+Campos del formulario:
 
-### 2. Habilitación de APIs
+- `nombre`
+- `apellido`
+- `email`
+- `fecha_registro`
 
-Dentro del proyecto se habilitaron las siguientes APIs:
+El formulario envia un `POST` al Webhook local de n8n:
+
+```text
+http://localhost:5678/webhook/cargar-registro
+```
+
+El cuerpo se envia en formato JSON:
+
+```json
+{
+  "nombre": "...",
+  "apellido": "...",
+  "email": "...",
+  "fecha_registro": "..."
+}
+```
+
+El formulario incluye:
+
+- Validaciones basicas de campos requeridos.
+- Envio con `fetch()`.
+- Header `Content-Type: application/json`.
+- Mensaje de exito.
+- Mensaje de error.
+- Estado de carga en el boton.
+- Limpieza del formulario despues de enviar correctamente.
+
+## Workflow de n8n
+
+El workflow actualizado recibe datos por Webhook y luego procesa el registro para guardarlo en Google Sheets y PostgreSQL.
+
+Configuracion del Webhook:
+
+| Campo | Valor |
+|---|---|
+| Metodo | `POST` |
+| Path | `cargar-registro` |
+| URL de produccion | `http://localhost:5678/webhook/cargar-registro` |
+
+Importante:
+
+- La URL `/webhook-test/cargar-registro` es solo para pruebas manuales desde el canvas de n8n.
+- La URL `/webhook/cargar-registro` es la URL de produccion.
+- Para que el formulario funcione sin tocar **Execute workflow** cada vez, el workflow debe estar activo/publicado en n8n.
+
+## PostgreSQL
+
+La base de datos no se sube a GitHub como una instancia viva. Lo que se versiona es el script SQL necesario para recrearla.
+
+Archivo incluido:
+
+```text
+database/schema.sql
+```
+
+Base de datos utilizada:
+
+```sql
+CREATE DATABASE tp_n8n;
+```
+
+Tabla esperada para los registros:
+
+```sql
+CREATE TABLE registros (
+  id SERIAL PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  apellido VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL,
+  fecha_registro DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+Para verificar datos:
+
+```sql
+SELECT * FROM registros;
+```
+
+El nodo PostgreSQL del workflow exportado esta configurado para insertar en la tabla `registros`.
+
+## Google Sheets
+
+Se configuro una hoja de calculo compartida con una cuenta de servicio de Google Cloud.
+
+APIs utilizadas:
 
 - Google Sheets API
 - Google Drive API
 
-Estas APIs permiten que n8n pueda acceder a la hoja de cálculo, leer datos e insertar nuevos registros.
+Por seguridad, el archivo JSON de credenciales de la cuenta de servicio no se sube al repositorio.
 
-### 3. Creación de cuenta de servicio
+## Como ejecutar localmente
 
-Se creó una cuenta de servicio llamada:
+1. Iniciar n8n:
 
-`n8n-sheets-service-account`
+```powershell
+n8n start
+```
 
-Luego se generó una clave en formato JSON para utilizarla como credencial dentro de n8n.
+2. Abrir el editor de n8n:
 
-Por motivos de seguridad, el archivo JSON de credenciales no se sube a este repositorio.
+```text
+http://localhost:5678
+```
 
-### 4. Creación y configuración de Google Sheets
+3. Importar el workflow:
 
-Se creó una hoja de cálculo con las siguientes columnas:
+```text
+workflow-integracion-webhook-n8n.json
+```
 
-| id | nombre | email | fecha_registro |
-|---|---|---|---|
+4. Crear la base de datos y la tabla:
 
-Luego se compartió la hoja con el correo de la cuenta de servicio, asignándole permisos de editor.
+```powershell
+psql -U postgres -f database/schema.sql
+```
 
-### 5. Configuración de credenciales en n8n
+5. Configurar las credenciales necesarias:
 
-En n8n se creó una credencial de Google utilizando la cuenta de servicio generada en Google Cloud.
+- Google Sheets
+- PostgreSQL
 
-Se utilizaron los datos del archivo JSON:
+6. Activar/publicar el workflow desde n8n.
 
-- client_email
-- private_key
+7. Abrir el formulario:
 
-### 6. Creación del workflow en n8n
+```text
+formulario.html
+```
 
-Se creó un workflow con los siguientes nodos:
+o mediante un servidor local:
 
-1. Manual Trigger
-2. Google Sheets - Leer registros
-3. Set/Edit Fields - Crear nuevo registro
-4. Google Sheets - Insertar registro
+```text
+http://127.0.0.1:8000/formulario.html
+```
 
-El primer nodo de Google Sheets obtiene los datos existentes de la hoja.  
-Luego se genera un nuevo registro de prueba.  
-Finalmente, el segundo nodo de Google Sheets inserta ese registro en la hoja.
+8. Completar el formulario y enviar.
 
-### 7. Pruebas realizadas
+## Pruebas realizadas
 
-Se realizaron dos pruebas principales:
+Se verifico el Webhook de produccion con dos envios consecutivos, sin tocar **Execute workflow** entre un envio y otro:
 
-- Lectura de datos desde Google Sheets.
-- Inserción de un nuevo registro desde n8n.
+```text
+POST http://localhost:5678/webhook/cargar-registro
+200 {"message":"Workflow was started"}
+```
 
-Luego de ejecutar el workflow, se verificó que el nuevo registro fue agregado correctamente en la hoja.
-
-## Capturas
-
-Las capturas del proceso se encuentran en la carpeta `/CapturasDelProceso`.
-
-Incluyen:
-
-- Proyecto creado en Google Cloud.
-- APIs habilitadas.
-- Cuenta de servicio.
-- Hoja compartida con la cuenta de servicio.
-- Datos iniciales de Google Sheets.
-- Workflow creado en n8n.
-- Resultado de la lectura.
-- Resultado de la inserción.
-- Hoja final con el nuevo registro.
-
-## Archivo del workflow
-
-El workflow exportado desde n8n se encuentra en el archivo:
-
-`workflow-google-sheets-n8n.json`
-
-## Documento de Google Docs
-
-El proceso completo también fue documentado en un Google Docs compartido públicamente.
-
-Link al documento:
-
-[Agregar acá el link del Google Docs]
+Esto confirma que el workflow quedo activo y que el formulario puede enviar registros sin activacion manual por cada carga.
 
 ## Repositorio
 
-Este repositorio contiene la documentación, capturas y archivo JSON del workflow utilizado para el trabajo práctico.
+Este repositorio contiene el formulario, los workflows exportados, capturas y documentacion del trabajo practico.

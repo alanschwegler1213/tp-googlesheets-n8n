@@ -1,0 +1,385 @@
+[
+  {
+    "updatedAt": "2026-06-30T23:36:55.000Z",
+    "createdAt": "2026-06-10T18:19:06.942Z",
+    "id": "q0JuyFMp0aZXT13N",
+    "name": "TP Google Sheets y n8n",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "documentId": {
+            "__rl": true,
+            "value": "https://docs.google.com/spreadsheets/d/1qDwRYxJs-vcEZXp_fI556kzI7cEbkw_WvkBYTil9zOk/edit?gid=0#gid=0",
+            "mode": "url"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Hoja 1",
+            "mode": "name"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          208,
+          -112
+        ],
+        "id": "55657bf1-7de9-45ef-8352-6e0d5da13aef",
+        "name": "Get row(s) in sheet",
+        "credentials": {
+          "googleApi": {
+            "id": "j5qIEM3fnZTWssWh",
+            "name": "Google Sheets account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "https://docs.google.com/spreadsheets/d/1qDwRYxJs-vcEZXp_fI556kzI7cEbkw_WvkBYTil9zOk/edit?gid=0#gid=0",
+            "mode": "url"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Hoja 1",
+            "mode": "name"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "id": "={{ $execution.id }}",
+              "Nombre": "={{ $json.nombre }}",
+              "Apellido": "={{ $json.apellido }}",
+              "Email": "={{ $json.email }}",
+              "Fecha-Registro": "={{ $json.fecha_registro }}"
+            },
+            "matchingColumns": [
+              "id"
+            ],
+            "schema": [
+              {
+                "id": "id",
+                "displayName": "id",
+                "required": false,
+                "defaultMatch": true,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Nombre",
+                "displayName": "Nombre",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Apellido",
+                "displayName": "Apellido",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Email",
+                "displayName": "Email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Fecha-Registro",
+                "displayName": "Fecha-Registro",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          432,
+          128
+        ],
+        "id": "ec5c9f28-1ffa-4a0f-9a98-f443f1af5aba",
+        "name": "Append row in sheet",
+        "credentials": {
+          "googleApi": {
+            "id": "j5qIEM3fnZTWssWh",
+            "name": "Google Sheets account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "b243c0d8-fcf9-435f-8127-1bef8e334946",
+                "name": "nombre",
+                "value": "={{ $json.body.nombre }}",
+                "type": "string"
+              },
+              {
+                "id": "bb982849-e997-4041-b6f1-3faba3eb379e",
+                "name": "apellido",
+                "value": "={{ $json.body.apellido }}",
+                "type": "string"
+              },
+              {
+                "id": "bc62c2cb-88dc-462a-970c-34fb1edff6cc",
+                "name": "email",
+                "value": "={{ $json.body.email }}",
+                "type": "string"
+              },
+              {
+                "id": "42eec7de-4f1e-43ba-9d78-8a0b1695b46d",
+                "name": "fecha_registro",
+                "value": "={{ $json.body.fecha_registro }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          224,
+          128
+        ],
+        "id": "095635e8-60f2-45f8-9670-4dbb321a7040",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "cargar-registro",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -32,
+          32
+        ],
+        "id": "60b08d27-b601-4a8f-85ac-13a184536715",
+        "name": "Webhook",
+        "webhookId": "ba1c73ea-a029-4949-96da-956069fa2532"
+      },
+      {
+        "parameters": {
+          "schema": {
+            "__rl": true,
+            "mode": "list",
+            "value": "public"
+          },
+          "table": {
+            "__rl": true,
+            "value": "registros",
+            "mode": "list",
+            "cachedResultName": "registros"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "nombre": "={{ $json.Nombre }}",
+              "apellido": "={{ $json.Apellido }}",
+              "email": "={{ $json.Email }}",
+              "fecha_registro": "={{ $json['Fecha-Registro'] }}"
+            },
+            "matchingColumns": [
+              "id"
+            ],
+            "schema": [
+              {
+                "id": "id",
+                "displayName": "id",
+                "required": false,
+                "defaultMatch": true,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "nombre",
+                "displayName": "nombre",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "apellido",
+                "displayName": "apellido",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "email",
+                "displayName": "email",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "fecha_registro",
+                "displayName": "fecha_registro",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "created_at",
+                "displayName": "created_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "dateTime",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.6,
+        "position": [
+          640,
+          128
+        ],
+        "id": "2932c140-372e-4564-ba0e-47c5e821b575",
+        "name": "Insert rows in a table",
+        "credentials": {
+          "postgres": {
+            "id": "s5mcwOEy47F6WJoG",
+            "name": "Postgres account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Get row(s) in sheet": {
+        "main": [
+          []
+        ]
+      },
+      "Append row in sheet": {
+        "main": [
+          [
+            {
+              "node": "Insert rows in a table",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "Append row in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Get row(s) in sheet",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": false
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "522be3ea-40df-4ca1-b1e8-1644a67b9763",
+    "activeVersionId": "522be3ea-40df-4ca1-b1e8-1644a67b9763",
+    "versionCounter": 132,
+    "triggerCount": 1,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-06-10T18:19:06.947Z",
+        "createdAt": "2026-06-10T18:19:06.947Z",
+        "role": "workflow:owner",
+        "workflowId": "q0JuyFMp0aZXT13N",
+        "projectId": "CkdeIs9K0VzHsGjP",
+        "project": {
+          "updatedAt": "2026-06-24T17:36:19.366Z",
+          "createdAt": "2026-06-10T17:54:53.441Z",
+          "id": "CkdeIs9K0VzHsGjP",
+          "name": "Alan Schwegler <alanschwegler2224@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "8674c631-00fd-4fab-9091-54359440a55a"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  }
+]
